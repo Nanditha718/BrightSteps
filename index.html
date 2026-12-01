@@ -7,7 +7,6 @@
     <title>BrightSteps</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header class="header">
@@ -22,21 +21,16 @@
 
 <main class="container">
 
-    <!-- HOME PAGE -->
     <section id="home" class="page active">
-
         <div class="welcome">
             <h2>Welcome to BrightSteps!</h2>
             <p>Choose a topic and start learning.</p>
         </div>
 
         <h2 class="section-heading">Choose a Learning Module</h2>
-
         <div id="moduleGrid" class="module-grid"></div>
-
     </section>
 
-    <!-- LESSON PAGE -->
     <section id="lesson" class="page">
 
         <button class="back-button" onclick="showPage('home')">
@@ -44,10 +38,8 @@
         </button>
 
         <div class="lesson-card">
-
             <h2 id="lessonTitle">Lesson</h2>
 
-            <!-- IMAGE AND VIDEO SIDE BY SIDE -->
             <div class="lesson-media-row">
 
                 <div class="media-box">
@@ -63,7 +55,6 @@
 
             </div>
 
-            <!-- Kept for JavaScript, but not displayed -->
             <p id="lessonDescription" hidden></p>
 
             <div class="support-buttons">
@@ -75,12 +66,9 @@
 
             <hr>
 
-            <!-- QUIZ -->
             <div class="quiz-area">
                 <h3 id="questionText">Question</h3>
-
                 <div id="answerOptions"></div>
-
                 <p id="feedback" aria-live="polite"></p>
             </div>
 
@@ -90,31 +78,22 @@
             </button>
 
         </div>
-
     </section>
 
-    <!-- PROGRESS PAGE -->
     <section id="progress" class="page">
-
         <div class="progress-card">
             <h2>🏆 My Learning Progress</h2>
-
             <p id="progressText">0 of 5 modules completed</p>
-
             <progress id="progressBar" value="0" max="5"></progress>
-
             <div id="progressDetails"></div>
-
             <p class="encouragement">
                 Keep learning and exploring! 🌟
             </p>
         </div>
 
-        <button class="primary-button"
-                onclick="showPage('home')">
+        <button class="primary-button" onclick="showPage('home')">
             Back to Home
         </button>
-
     </section>
 
 </main>
