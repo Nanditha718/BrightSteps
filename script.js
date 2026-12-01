@@ -267,6 +267,7 @@ const modules = [
 let currentModule = 0;
 let currentLesson = 0;
 let answeredCorrectly = false;
+let currentAudioText = "";
 
 let completedModules = JSON.parse(
     localStorage.getItem("completedModules") || "[]"
@@ -304,6 +305,8 @@ function loadModules() {
 // =====================================
 
 function showPage(pageId) {
+    stopAudio();
+
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -335,10 +338,9 @@ function showLesson() {
     const lesson = module.lessons[currentLesson];
 
     answeredCorrectly = false;
+    currentAudioText = lesson.audio || lesson.word;
 
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
+    stopAudio();
 
     document.getElementById("lessonTitle").textContent =
         module.name + " - Lesson " + (currentLesson + 1);
@@ -384,7 +386,7 @@ function showLesson() {
 
     displayOptions(lesson);
 
-    displayVideo(lesson.video || module.video, lesson.audio);
+    displayVideo(lesson.video || module.video);
 }
 
 // =====================================
@@ -466,28 +468,73 @@ function nextQuestion() {
 }
 
 // =====================================
-// AUDIO INSTRUCTIONS
+// AUDIO CONTROL
 // =====================================
 
-function playAudio(audioText) {
-    if (!("speechSynthesis" in window)) return;
+function stopAudio() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+    }
+}
 
-    window.speechSynthesis.cancel();
+// =====================================
+// LISTEN BUTTON AND SPEECH
+// =====================================
+
+function playAudio(audioText = currentAudioText) {
+
+    if (!("speechSynthesis" in window)) {
+        console.log("Speech is not supported by this browser.");
+        return;
+    }
+
+    if (!audioText) {
+        console.log("No lesson audio text found.");
+        return;
+    }
+
+    const synthesizer = window.speechSynthesis;
+
+    // Stop previous speech so the new speech can start.
+    synthesizer.cancel();
+    synthesizer.resume();
 
     const speech = new SpeechSynthesisUtterance(audioText);
 
     speech.lang = "en-IN";
-    speech.rate = 0.75;
+    speech.rate = 0.85;
     speech.pitch = 1;
+    speech.volume = 1;
 
-    window.speechSynthesis.speak(speech);
+    // Select an available English voice when possible.
+    const voices = synthesizer.getVoices();
+
+    const preferredVoice =
+        voices.find(voice => voice.lang.toLowerCase() === "en-in") ||
+        voices.find(voice => voice.lang.toLowerCase().startsWith("en"));
+
+    if (preferredVoice) {
+        speech.voice = preferredVoice;
+    }
+
+    speech.onend = function () {
+        console.log("Lesson audio finished.");
+    };
+
+    speech.onerror = function (event) {
+        console.log("Speech playback error:", event.error);
+    };
+
+    // Start speech immediately after the button click.
+    synthesizer.speak(speech);
 }
 
 // =====================================
-// AUTOMATIC VIDEO AND AUDIO PLAYBACK
+// AUTOMATIC VIDEO PLAYBACK
 // =====================================
 
-function displayVideo(videoPath, audioText) {
+function displayVideo(videoPath) {
     const area = document.getElementById("videoArea");
     area.innerHTML = "";
 
@@ -502,29 +549,24 @@ function displayVideo(videoPath, audioText) {
 
     video.src = videoPath;
 
-    let playbackStarted = false;
+    let audioStarted = false;
 
-    function startLessonMedia() {
-        if (playbackStarted) return;
+    function startLessonAudio() {
+        if (audioStarted) return;
 
-        playbackStarted = true;
+        audioStarted = true;
+        playAudio();
+    }
 
+    video.addEventListener("canplay", () => {
         video.play().catch(error => {
             console.log("Video autoplay was blocked:", error);
         });
 
-        playAudio(audioText);
-    }
-
-    video.addEventListener("canplay", startLessonMedia, {
-        once: true
-    });
+        startLessonAudio();
+    }, { once: true });
 
     video.addEventListener("error", () => {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-
         video.remove();
 
         const message = document.createElement("p");
@@ -534,18 +576,14 @@ function displayVideo(videoPath, audioText) {
 
         area.appendChild(message);
 
-        playAudio(audioText);
+        startLessonAudio();
     }, { once: true });
 
     area.appendChild(video);
-
     video.load();
 
     video.play().then(() => {
-        if (!playbackStarted) {
-            playbackStarted = true;
-            playAudio(audioText);
-        }
+        startLessonAudio();
     }).catch(error => {
         console.log("Waiting for video playback:", error);
     });
