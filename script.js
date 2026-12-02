@@ -205,34 +205,21 @@ const colourLessons = [
 // =====================================
 
 const shapeData = [
-    ["Circle", "A circle has no corners."],
+    ["Circle", "A circle is round and has no corners."],
     ["Square", "A square has four equal sides."],
-    ["Triangle", "A triangle has three sides."],
     ["Rectangle", "A rectangle has four sides."],
-    ["Oval", "An oval is a rounded shape."],
-    ["Star", "A star has points."],
-    ["Heart", "This is a heart shape."],
-    ["Diamond", "A diamond has four sides."],
-    ["Pentagon", "A pentagon has five sides."],
-    ["Hexagon", "A hexagon has six sides."]
+    ["Triangle", "A triangle has three sides."]
 ];
 
 const shapeLessons = shapeData.map((item, index) => {
     const shape = item[0];
 
-    let options;
-
-    if (index === 0) {
-        options = ["Circle", "Square", "Triangle"];
-    } else if (index === shapeData.length - 1) {
-        options = ["Star", "Pentagon", "Hexagon"];
-    } else {
-        options = [
-            shape,
-            shapeData[(index + 1) % shapeData.length][0],
-            shapeData[(index + 2) % shapeData.length][0]
-        ];
-    }
+    const options = [
+        "Circle",
+        "Square",
+        "Rectangle",
+        "Triangle"
+    ].filter(option => option !== shape);
 
     return {
         picture: `images/${shape.toLowerCase()}.jpeg`,
@@ -241,7 +228,7 @@ const shapeLessons = shapeData.map((item, index) => {
         description: item[1],
         audio: shape,
         question: "Which shape is shown?",
-        options: options,
+        options: [shape, ...options].sort(() => Math.random() - 0.5),
         answer: shape
     };
 });
