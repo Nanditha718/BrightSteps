@@ -1,6 +1,54 @@
 
+ // =====================================
+ // BRIGHTSTEPS - APPLICATION DATA
+ // =====================================
+
+ // ALPHABET LESSONS A-Z
+
+const alphabetData = [
+    ["A", "Apple"], ["B", "Ball"], ["C", "Cat"],
+    ["D", "Dog"], ["E", "Elephant"], ["F", "Fan"],
+    ["G", "Grapes"], ["H", "House"], ["I", "Ice"],
+    ["J", "Jug"], ["K", "Kite"], ["L", "Lion"],
+    ["M", "Moon"], ["N", "Nest"], ["O", "Owl"],
+    ["P", "Pen"], ["Q", "Queen"], ["R", "Rose"],
+    ["S", "Sun"], ["T", "Tap"], ["U", "Umbrella"],
+    ["V", "Van"], ["W", "Watch"], ["X", "X-ray"],
+    ["Y", "Yak"], ["Z", "Zip"]
+];
+
+const alphabetLessons = alphabetData.map((item, index) => {
+    const letter = item[0];
+    const word = item[1];
+
+    let options;
+
+    if (index === 0) {
+        options = ["A", "B", "C"];
+    } else if (index === 25) {
+        options = ["Z", "Y", "X"];
+    } else {
+        options = [
+            letter,
+            alphabetData[index + 1][0],
+            alphabetData[index - 1][0]
+        ];
+    }
+
+    return {
+        picture: `images/${letter.toLowerCase()}.jpeg`,
+        word: `${letter} for ${word}`,
+        description: `${word} starts with ${letter}.`,
+        audio: `${letter} for ${word}`,
+        question: `Which letter does ${word} start with?`,
+        options: options,
+        answer: letter
+    };
+});
+
+
 // =====================================
-// BRIGHTSTEPS - APPLICATION DATA
+// NUMBER LESSONS 1-20
 // =====================================
 
 const numberWords = [
@@ -38,53 +86,34 @@ const numberLessons = numberWords.map((word, index) => {
     };
 });
 
+
+// =====================================
+// ALL THREE MODULES
+// =====================================
+
 const modules = [
+
+    // MODULE 1: ALPHABETS
+
     {
         name: "Alphabets",
         emoji: "🔤",
-        video: "videos/alphabets-isl.mp4",
-        lessons: [
-            {
-                picture: "🍎",
-                word: "A for Apple",
-                description: "Apple starts with the letter A.",
-                audio: "A for Apple",
-                question: "Which letter does Apple start with?",
-                options: ["A", "B", "C"],
-                answer: "A"
-            },
-            {
-                picture: "⚽",
-                word: "B for Ball",
-                description: "Ball starts with the letter B.",
-                audio: "B for Ball",
-                question: "Which letter does Ball start with?",
-                options: ["C", "B", "D"],
-                answer: "B"
-            },
-            {
-                picture: "🐱",
-                word: "C for Cat",
-                description: "Cat starts with the letter C.",
-                audio: "C for Cat",
-                question: "Which letter does Cat start with?",
-                options: ["A", "C", "D"],
-                answer: "C"
-            }
-        ]
+        lessons: alphabetLessons
     },
+
+    // MODULE 2: NUMBERS
 
     {
         name: "Numbers",
         emoji: "🔢",
-        video: "videos/numbers-isl.mp4",
         lessons: numberLessons
     },
+
+    // MODULE 3: COLOURS
 
     {
         name: "Colours",
         emoji: "🎨",
-        video: "videos/colours-isl.mp4",
         lessons: [
             {
                 picture: "images/blue.jpeg",
@@ -187,78 +216,9 @@ const modules = [
                 answer: "Yellow"
             }
         ]
-    },
-
-    {
-        name: "Shapes",
-        emoji: "🔷",
-        video: "videos/shapes-isl.mp4",
-        lessons: [
-            {
-                picture: "⚪",
-                word: "Circle",
-                description: "A circle is round.",
-                audio: "This is a circle. A circle is round.",
-                question: "Which shape is round?",
-                options: ["Square", "Circle", "Triangle"],
-                answer: "Circle"
-            },
-            {
-                picture: "🟦",
-                word: "Square",
-                description: "A square has four equal sides.",
-                audio: "This is a square. A square has four equal sides.",
-                question: "Which shape has four equal sides?",
-                options: ["Circle", "Triangle", "Square"],
-                answer: "Square"
-            },
-            {
-                picture: "🔺",
-                word: "Triangle",
-                description: "A triangle has three sides.",
-                audio: "This is a triangle. A triangle has three sides.",
-                question: "How many sides does a triangle have?",
-                options: ["2", "3", "4"],
-                answer: "3"
-            }
-        ]
-    },
-
-    {
-        name: "Everyday Objects",
-        emoji: "🏠",
-        video: "videos/objects-isl.mp4",
-        lessons: [
-            {
-                picture: "⚽",
-                word: "Ball",
-                description: "A ball is used for playing.",
-                audio: "This is a ball. A ball is used for playing.",
-                question: "What is this object?",
-                options: ["Book", "Ball", "Cup"],
-                answer: "Ball"
-            },
-            {
-                picture: "📚",
-                word: "Book",
-                description: "We read books.",
-                audio: "This is a book. We read books.",
-                question: "What do we read?",
-                options: ["Book", "Ball", "Spoon"],
-                answer: "Book"
-            },
-            {
-                picture: "🥛",
-                word: "Glass",
-                description: "We can drink water from a glass.",
-                audio: "This is a glass. We can drink water from a glass.",
-                question: "What can we drink water from?",
-                options: ["Chair", "Glass", "Bag"],
-                answer: "Glass"
-            }
-        ]
     }
 ];
+
 
 // =====================================
 // APPLICATION STATE
@@ -267,11 +227,11 @@ const modules = [
 let currentModule = 0;
 let currentLesson = 0;
 let answeredCorrectly = false;
-let currentAudioText = "";
 
 let completedModules = JSON.parse(
     localStorage.getItem("completedModules") || "[]"
 );
+
 
 // =====================================
 // HOME PAGE
@@ -300,13 +260,12 @@ function loadModules() {
     });
 }
 
+
 // =====================================
 // PAGE NAVIGATION
 // =====================================
 
 function showPage(pageId) {
-    stopAudio();
-
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -316,6 +275,7 @@ function showPage(pageId) {
     if (pageId === "home") loadModules();
     if (pageId === "progress") updateProgress();
 }
+
 
 // =====================================
 // OPEN MODULE
@@ -329,6 +289,7 @@ function openModule(index) {
     showLesson();
 }
 
+
 // =====================================
 // DISPLAY LESSON
 // =====================================
@@ -338,9 +299,10 @@ function showLesson() {
     const lesson = module.lessons[currentLesson];
 
     answeredCorrectly = false;
-    currentAudioText = lesson.audio || lesson.word;
 
-    stopAudio();
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
 
     document.getElementById("lessonTitle").textContent =
         module.name + " - Lesson " + (currentLesson + 1);
@@ -356,7 +318,8 @@ function showLesson() {
         img.className = "lesson-image";
 
         img.onerror = function () {
-            pictureArea.textContent = "Image could not be loaded.";
+            pictureArea.textContent =
+                "Image could not be loaded: " + lesson.picture;
         };
 
         pictureArea.appendChild(img);
@@ -386,8 +349,9 @@ function showLesson() {
 
     displayOptions(lesson);
 
-    displayVideo(lesson.video || module.video);
+    displayVideo(lesson.video, lesson.audio);
 }
+
 
 // =====================================
 // QUIZ OPTIONS
@@ -410,6 +374,7 @@ function displayOptions(lesson) {
         area.appendChild(button);
     });
 }
+
 
 // =====================================
 // CHECK ANSWER
@@ -440,6 +405,7 @@ function checkAnswer(selected, selectedButton) {
     }
 }
 
+
 // =====================================
 // NEXT LESSON
 // =====================================
@@ -467,76 +433,40 @@ function nextQuestion() {
     }
 }
 
-// =====================================
-// AUDIO CONTROL
-// =====================================
-
-function stopAudio() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-    }
-}
 
 // =====================================
-// LISTEN BUTTON AND SPEECH
+// AUDIO INSTRUCTIONS
 // =====================================
 
-function playAudio(audioText = currentAudioText) {
+function playAudio(audioText) {
+    if (!("speechSynthesis" in window)) return;
 
-    if (!("speechSynthesis" in window)) {
-        console.log("Speech is not supported by this browser.");
-        return;
-    }
-
-    if (!audioText) {
-        console.log("No lesson audio text found.");
-        return;
-    }
-
-    const synthesizer = window.speechSynthesis;
-
-    // Stop previous speech so the new speech can start.
-    synthesizer.cancel();
-    synthesizer.resume();
+    window.speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(audioText);
 
     speech.lang = "en-IN";
-    speech.rate = 0.85;
+    speech.rate = 0.75;
     speech.pitch = 1;
-    speech.volume = 1;
 
-    // Select an available English voice when possible.
-    const voices = synthesizer.getVoices();
-
-    const preferredVoice =
-        voices.find(voice => voice.lang.toLowerCase() === "en-in") ||
-        voices.find(voice => voice.lang.toLowerCase().startsWith("en"));
-
-    if (preferredVoice) {
-        speech.voice = preferredVoice;
-    }
-
-    speech.onend = function () {
-        console.log("Lesson audio finished.");
-    };
-
-    speech.onerror = function (event) {
-        console.log("Speech playback error:", event.error);
-    };
-
-    // Start speech immediately after the button click.
-    synthesizer.speak(speech);
+    window.speechSynthesis.speak(speech);
 }
 
+
 // =====================================
-// AUTOMATIC VIDEO PLAYBACK
+// VIDEO AND AUDIO PLAYBACK
 // =====================================
 
-function displayVideo(videoPath) {
+function displayVideo(videoPath, audioText) {
     const area = document.getElementById("videoArea");
     area.innerHTML = "";
+
+    // Alphabets and Numbers use audio only.
+
+    if (!videoPath) {
+        playAudio(audioText);
+        return;
+    }
 
     const video = document.createElement("video");
 
@@ -549,24 +479,28 @@ function displayVideo(videoPath) {
 
     video.src = videoPath;
 
-    let audioStarted = false;
+    let playbackStarted = false;
 
-    function startLessonAudio() {
-        if (audioStarted) return;
+    function startLessonMedia() {
+        if (playbackStarted) return;
 
-        audioStarted = true;
-        playAudio();
-    }
+        playbackStarted = true;
 
-    video.addEventListener("canplay", () => {
         video.play().catch(error => {
             console.log("Video autoplay was blocked:", error);
         });
 
-        startLessonAudio();
-    }, { once: true });
+        playAudio(audioText);
+    }
+
+    video.addEventListener("canplay", startLessonMedia, {
+        once: true
+    });
 
     video.addEventListener("error", () => {
+        if (playbackStarted) return;
+
+        playbackStarted = true;
         video.remove();
 
         const message = document.createElement("p");
@@ -576,18 +510,20 @@ function displayVideo(videoPath) {
 
         area.appendChild(message);
 
-        startLessonAudio();
+        playAudio(audioText);
     }, { once: true });
 
     area.appendChild(video);
+
     video.load();
 
     video.play().then(() => {
-        startLessonAudio();
+        startLessonMedia();
     }).catch(error => {
         console.log("Waiting for video playback:", error);
     });
 }
+
 
 // =====================================
 // PROGRESS TRACKING
@@ -595,11 +531,14 @@ function displayVideo(videoPath) {
 
 function updateProgress() {
     const total = modules.length;
-    const completed = completedModules.length;
+    const completed = completedModules.filter(
+        index => index >= 0 && index < total
+    ).length;
 
     document.getElementById("progressText").textContent =
         completed + " of " + total + " modules completed";
 
+    document.getElementById("progressBar").max = total;
     document.getElementById("progressBar").value = completed;
 
     const details = document.getElementById("progressDetails");
@@ -617,6 +556,7 @@ function updateProgress() {
         details.appendChild(item);
     });
 }
+
 
 // =====================================
 // INITIALISE BRIGHTSTEPS
