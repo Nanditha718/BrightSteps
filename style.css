@@ -216,6 +216,176 @@ footer {
         height: 240px;
     }
 
+/* =====================================
+   HOMEPAGE COMPLETION STATUS
+===================================== */
+
+.module-completed {
+    background: #e7f9ef;
+    border: 2px solid #48b982;
+}
+
+.module-status {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 5px 0 12px;
+}
+
+.module-status.done {
+    color: #167347;
+    background: #c9f1da;
+}
+
+.module-status.pending {
+    color: #896000;
+    background: #fff0cc;
+}
+
+/* =====================================
+   PROGRESS PAGE DESIGN
+===================================== */
+
+#progress {
+    padding: 30px;
+}
+
+#progressText {
+    font-size: 18px;
+    font-weight: bold;
+    color: #3549a5;
+    margin: 15px 0;
+}
+
+.progress-container {
+    height: 18px;
+    background: #e5eaf5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0 30px;
+}
+
+#progressBar {
+    border-radius: 20px;
+    background: linear-gradient(90deg, #536dfe, #00b894);
+    transition: width 0.5s ease;
+}
+
+#progressDetails {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+    line-height: normal;
+    text-align: left;
+}
+
+.progress-card {
+    background: #f5f7ff;
+    border: 1px solid #dce3ff;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.progress-done {
+    background: #effbf4;
+    border: 2px solid #64c994;
+}
+
+.progress-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.progress-emoji {
+    font-size: 35px;
+}
+
+.progress-status {
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.status-done {
+    background: #d1f4df;
+    color: #167347;
+}
+
+.status-pending {
+    background: #fff0cc;
+    color: #896000;
+}
+
+.progress-card h3 {
+    color: #3549a5;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.progress-card p {
+    font-size: 14px;
+    color: #65718a;
+    margin-bottom: 15px;
+}
+
+.individual-progress {
+    height: 10px;
+    background: #dce2f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.individual-progress div {
+    height: 100%;
+    background: linear-gradient(90deg, #536dfe, #00b894);
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.progress-card strong {
+    color: #008c69;
+    display: block;
+    text-align: right;
+}
+
+/* =====================================
+   INLINE MESSAGES
+===================================== */
+
+.temporary-message {
+    display: none;
+    padding: 13px;
+    margin: 15px auto;
+    border-radius: 10px;
+    background: #e0f8e9;
+    color: #167347;
+    font-weight: bold;
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 650px) {
+    #progressDetails {
+        grid-template-columns: 1fr;
+    }
+
+    #progress {
+        padding: 18px;
+    }
+}
+
+
     .page {
         padding: 15px;
     }
