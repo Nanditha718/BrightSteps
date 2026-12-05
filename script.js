@@ -157,22 +157,30 @@ function showPage(pageId) {
 // HOME PAGE
 // =====================================
 
+
 function loadModules() {
     const grid = document.getElementById("moduleGrid");
-
     grid.innerHTML = "";
 
     modules.forEach((module, index) => {
-        const card = document.createElement("div");
+        const isCompleted = completedModules.includes(module.name);
 
-        card.className = "module-card";
+        const card = document.createElement("div");
+        card.className = isCompleted
+            ? "module-card module-completed"
+            : "module-card";
 
         card.innerHTML = `
             <div class="module-emoji">${module.emoji}</div>
             <h3>${module.name}</h3>
             <p>${module.lessons.length} Lessons</p>
+
+            <div class="module-status ${isCompleted ? "done" : "pending"}">
+                ${isCompleted ? "✓ Completed" : "Not completed"}
+            </div>
+
             <button onclick="openModule(${index})">
-                Start Learning
+                ${isCompleted ? "Learn Again" : "Start Learning"}
             </button>
         `;
 
@@ -369,6 +377,7 @@ function nextLesson() {
 // COMPLETE MODULE
 // =====================================
 
+
 function completeModule() {
     stopAudio();
 
@@ -381,41 +390,72 @@ function completeModule() {
         JSON.stringify(completedModules)
     );
 
-    updateProgress();
-
-    alert(`Congratulations! You completed ${currentModule.name}!`);
-
     showPage("home");
+    loadModules();
+
+    const message = document.getElementById("completionMessage");
+
+    if (message) {
+        message.textContent =
+            `🎉 Congratulations! You completed ${currentModule.name}!`;
+        message.style.display = "block";
+    }
 }
 
 // =====================================
 // PROGRESS
 // =====================================
 
+
 function updateProgress() {
-    const completed = completedModules.length;
+    const completed = modules.filter(module =>
+        completedModules.includes(module.name)
+    ).length;
+
+    const percentage = Math.round((completed / modules.length) * 100);
 
     document.getElementById("progressText").textContent =
-        `${completed} of 4 modules completed`;
+        `${completed} of ${modules.length} modules completed`;
 
     document.getElementById("progressBar").style.width =
-        `${(completed / 4) * 100}%`;
+        `${percentage}%`;
 
     const details = document.getElementById("progressDetails");
-
     details.innerHTML = "";
 
     modules.forEach(module => {
-        const item = document.createElement("p");
+        const isCompleted = completedModules.includes(module.name);
 
-        item.textContent =
-            `${module.name}: ${
-                completedModules.includes(module.name)
-                    ? "Completed ✓"
-                    : "Not completed"
-            }`;
+        const card = document.createElement("div");
+        card.className = isCompleted
+            ? "progress-card progress-done"
+            : "progress-card";
 
-        details.appendChild(item);
+        const lessonCount = isCompleted ? module.lessons.length : 0;
+        const lessonPercentage = isCompleted ? 100 : 0;
+
+        card.innerHTML = `
+            <div class="progress-card-heading">
+                <span class="progress-emoji">${module.emoji}</span>
+                <span class="progress-status ${
+                    isCompleted ? "status-done" : "status-pending"
+                }">
+                    ${isCompleted ? "Completed ✓" : "Not completed"}
+                </span>
+            </div>
+
+            <h3>${module.name}</h3>
+
+            <p>${lessonCount} / ${module.lessons.length} lessons completed</p>
+
+            <div class="individual-progress">
+                <div style="width:${lessonPercentage}%"></div>
+            </div>
+
+            <strong>${lessonPercentage}%</strong>
+        `;
+
+        details.appendChild(card);
     });
 }
 
@@ -423,15 +463,20 @@ function updateProgress() {
 // RESET PROGRESS
 // =====================================
 
+
 function resetProgress() {
-    if (confirm("Are you sure you want to reset all progress?")) {
-        completedModules = [];
+    completedModules = [];
 
-        localStorage.removeItem("brightStepsCompleted");
+    localStorage.removeItem("brightStepsCompleted");
 
-        updateProgress();
+    loadModules();
+    updateProgress();
 
-        alert("Progress reset successfully!");
+    const message = document.getElementById("resetMessage");
+
+    if (message) {
+        message.textContent = "Your learning progress has been reset.";
+        message.style.display = "block";
     }
 }
 
@@ -442,3 +487,9 @@ function resetProgress() {
 document.addEventListener("DOMContentLoaded", () => {
     loadModules();
 });
+
+function hideMessages() {
+    document.querySelectorAll(".temporary-message").forEach(message => {
+        message.style.display = "none";
+    });
+}
