@@ -1,408 +1,222 @@
 
-/* =====================================
-   BRIGHTSTEPS - MAIN STYLING
-===================================== */
-
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
     font-family: Arial, sans-serif;
-    background: #f4f7ff;
-    color: #263238;
-    line-height: 1.6;
+    background: #f0f5ff;
+    color: #26334a;
+    text-align: center;
+    min-height: 100vh;
 }
 
-/* HEADER */
-
 header {
-    background: #4356a1;
+    background: #536dfe;
     color: white;
-    text-align: center;
-    padding: 22px 15px;
+    padding: 25px 15px;
 }
 
 header h1 {
-    font-size: 30px;
-    margin-bottom: 5px;
+    font-size: 32px;
+    margin-bottom: 8px;
 }
 
-header p {
-    font-size: 16px;
-}
-
-/* NAVIGATION */
-
-nav {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 15px auto;
-}
-
-nav button,
-button {
-    background: #4356a1;
-    color: white;
-    border: none;
-    padding: 11px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-nav button {
-    background: white;
-    color: #4356a1;
-}
-
-button:hover {
-    opacity: 0.85;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* MAIN CONTAINER */
-
-.container {
-    width: 92%;
-    max-width: 1200px;
+main {
+    width: 95%;
+    max-width: 1100px;
     margin: 25px auto;
 }
 
-h2 {
-    color: #34458c;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
-p {
-    margin-bottom: 12px;
-}
-
-/* PAGE DISPLAY */
-
 .page {
     display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
 }
 
 .page.active {
     display: block;
 }
 
-/* HOME PAGE */
-
-.welcome {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.section-heading {
-    margin-top: 25px;
+h2 {
+    margin-bottom: 20px;
+    color: #3549a5;
 }
 
 .module-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
-    margin-top: 25px;
+    margin: 25px 0;
 }
 
 .module-card {
-    background: white;
+    background: #e8edff;
     padding: 25px 15px;
-    border-radius: 14px;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.module-card:hover {
-    transform: translateY(-4px);
-}
-
-.module-card h3 {
-    color: #4356a1;
-    margin-bottom: 8px;
+    border-radius: 15px;
+    border: 2px solid #d6ddff;
 }
 
 .module-emoji {
-    font-size: 48px;
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.module-card h3 {
     margin-bottom: 10px;
 }
 
-/* LESSON PAGE */
-
-.lesson-card {
-    background: white;
-    padding: 30px;
-    border-radius: 16px;
-    text-align: center;
-    width: 100%;
-    max-width: 1100px;
-    margin: 20px auto;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+.module-card p {
+    margin-bottom: 15px;
 }
 
-.back-button {
-    display: block;
-    margin: 15px auto;
+button {
+    background: #536dfe;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    margin: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
 }
 
-/* IMAGE AND VIDEO SIDE BY SIDE */
+button:hover {
+    background: #3549c5;
+}
 
-.lesson-media-row {
+button:disabled {
+    background: #aab2cc;
+    cursor: not-allowed;
+}
+
+.lesson-media {
     display: flex;
     justify-content: center;
     align-items: stretch;
-    gap: 35px;
-    width: 100%;
+    gap: 25px;
     margin: 25px auto;
+    flex-wrap: wrap;
 }
 
-.media-box {
-    flex: 1;
+.media-item {
+    flex: 1 1 350px;
+    max-width: 450px;
     min-width: 0;
-    background: #f7f8ff;
-    border: 2px solid #e1e6f5;
-    border-radius: 14px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
 }
 
-.media-box h3 {
-    color: #4356a1;
-    margin-bottom: 15px;
-    font-size: 20px;
+.media-item h3 {
+    margin-bottom: 12px;
 }
 
-/* LESSON PICTURE */
-
-.lesson-picture {
+.media-item img,
+.media-item video {
     width: 100%;
-    min-height: 330px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 120px;
-    margin: 10px auto;
-}
-
-.lesson-picture img {
-    width: 100%;
-    max-width: 340px;
-    height: 320px;
+    height: 280px;
     object-fit: contain;
-    display: block;
-    margin: auto;
     border-radius: 12px;
+    background: #f2f2f2;
 }
 
 #lessonWord {
-    color: #4356a1;
-    font-size: 30px;
-    margin: 15px 0 5px;
+    font-size: 27px;
+    color: #3549a5;
+    margin: 15px;
 }
-
-/* HIDE DESCRIPTION TEXT */
 
 #lessonDescription {
-    display: none;
-}
-
-/* AUDIO BUTTON */
-
-.support-buttons {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 20px auto;
-}
-
-.primary-button {
-    background: #4356a1;
-    color: white;
-    padding: 12px 25px;
-    border-radius: 8px;
-    border: none;
-}
-
-/* VIDEO */
-
-#videoArea {
-    width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-#videoArea video {
-    width: 100%;
-    max-width: 480px;
-    height: 320px;
-    object-fit: contain;
-    background: #222;
-    border-radius: 12px;
-}
-
-.video-message {
-    color: #777;
-    text-align: center;
-    padding: 20px;
-}
-
-/* QUIZ */
-
-.quiz-area {
-    text-align: center;
-    margin: 25px auto;
-}
-
-.quiz-area h3 {
-    color: #34458c;
+    font-size: 18px;
     margin-bottom: 15px;
 }
 
-#answerOptions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    margin: 20px auto;
+.audio-button {
+    background: #00897b;
 }
 
-#answerOptions button {
-    min-width: 120px;
+.quiz-area {
+    background: #f0f5ff;
+    padding: 20px;
+    margin: 25px auto;
+    border-radius: 15px;
+}
+
+.quiz-area h3 {
+    margin-bottom: 15px;
+}
+
+.answer-options {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px;
+}
+
+.answer-options button {
+    min-width: 75px;
 }
 
 #feedback {
-    font-size: 18px;
     font-weight: bold;
-    margin: 15px auto;
-    text-align: center;
+    margin: 15px;
 }
 
-.correct {
-    color: green;
+.secondary-button {
+    background: #607d8b;
 }
 
-.try-again {
-    color: #d97706;
+.reset-button {
+    background: #e53935;
 }
 
-/* NEXT BUTTON */
-
-#nextButton {
-    display: block;
-    margin: 20px auto 5px;
-}
-
-/* PROGRESS PAGE */
-
-.progress-card {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+.progress-container {
+    width: 100%;
+    height: 22px;
+    background: #dce2f0;
+    border-radius: 20px;
+    margin: 20px 0;
+    overflow: hidden;
 }
 
 #progressBar {
-    width: 100%;
-    height: 20px;
-    margin: 15px auto;
+    width: 0%;
+    height: 100%;
+    background: #00a878;
+    transition: width 0.3s;
 }
 
-.progress-item {
-    background: #f4f7ff;
-    padding: 18px;
-    border-radius: 10px;
-    margin: 12px 0;
-    text-align: center;
+#progressDetails {
+    margin: 20px;
+    line-height: 2;
 }
-
-/* PROGRESS BUTTON */
-
-#progress > button {
-    display: block;
-    margin: 20px auto;
-}
-
-/* FOOTER */
 
 footer {
-    text-align: center;
-    padding: 20px;
-    color: #666;
+    background: #26334a;
+    color: white;
+    padding: 18px;
     margin-top: 30px;
 }
 
-/* =====================================
-   MOBILE RESPONSIVE DESIGN
-===================================== */
-
-@media (max-width: 700px) {
-
-    header h1 {
-        font-size: 24px;
-    }
-
-    .container {
-        width: 95%;
-    }
-
-    .lesson-card {
-        padding: 15px;
-    }
-
-    .lesson-media-row {
+@media (max-width: 650px) {
+    .lesson-media {
         flex-direction: column;
-        gap: 20px;
+        align-items: center;
     }
 
-    .media-box {
+    .media-item {
         width: 100%;
     }
 
-    .lesson-picture {
-        min-height: 250px;
-        font-size: 90px;
+    .media-item img,
+    .media-item video {
+        height: 240px;
     }
 
-    .lesson-picture img {
-        width: 100%;
-        max-width: 300px;
-        height: 260px;
-    }
-
-    #videoArea video {
-        height: 250px;
-    }
-
-    #lessonWord {
-        font-size: 25px;
-    }
-
-    #answerOptions {
-        gap: 10px;
-    }
-
-    #answerOptions button {
-        min-width: 100px;
+    .page {
+        padding: 15px;
     }
 }
