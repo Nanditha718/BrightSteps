@@ -12,7 +12,7 @@ const alphabetData = [
     ["M", "Moon"], ["N", "Nest"], ["O", "Owl"],
     ["P", "Pen"], ["Q", "Queen"], ["R", "Rose"],
     ["S", "Sun"], ["T", "Tap"], ["U", "Umbrella"],
-    ["V", "Van"], ["W", "Watch"], ["X", "Zip"],
+    ["V", "Van"], ["W", "Watch"], ["X", "X-ray"],
     ["Y", "Yak"], ["Z", "Zip"]
 ];
 
