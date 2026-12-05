@@ -79,7 +79,7 @@ const numberLessons = numberWords.map((word, index) => {
         question: "What number is this?",
         options: makeOptions(
             number,
-            Array.from({ length: 20 }, (_, i) => i + 1)
+            Array.from({length: 20}, (_, i) => i + 1)
         ),
         answer: number
     };
@@ -120,10 +120,10 @@ const shapeLessons = shapeData.map(shape => ({
 // =====================================
 
 const modules = [
-    { name: "Alphabets", emoji: "🔤", lessons: alphabetLessons },
-    { name: "Numbers", emoji: "🔢", lessons: numberLessons },
-    { name: "Colours", emoji: "🎨", lessons: colourLessons },
-    { name: "Shapes", emoji: "🔺", lessons: shapeLessons }
+    {name: "Alphabets", emoji: "🔤", lessons: alphabetLessons},
+    {name: "Numbers", emoji: "🔢", lessons: numberLessons},
+    {name: "Colours", emoji: "🎨", lessons: colourLessons},
+    {name: "Shapes", emoji: "🔺", lessons: shapeLessons}
 ];
 
 // =====================================
@@ -135,41 +135,9 @@ let currentLessonIndex = 0;
 let currentLesson = null;
 let videoElement = null;
 
-function loadCompletedModules() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("brightStepsCompleted") || "[]"
-        );
-
-        return Array.isArray(saved) ? saved : [];
-    } catch (error) {
-        return [];
-    }
-}
-
-let completedModules = loadCompletedModules();
-
-// =====================================
-// INLINE MESSAGE - NO ALERT POPUPS
-// =====================================
-
-function showMessage(message, type = "success", pageId = "home") {
-    const page = document.getElementById(pageId);
-    if (!page) return;
-
-    let messageBox = page.querySelector(".brightsteps-message");
-
-    if (!messageBox) {
-        messageBox = document.createElement("div");
-        messageBox.className = "brightsteps-message";
-        messageBox.setAttribute("role", "status");
-        page.prepend(messageBox);
-    }
-
-    messageBox.className = `brightsteps-message ${type}`;
-    messageBox.textContent = message;
-    messageBox.style.display = "block";
-}
+let completedModules = JSON.parse(
+    localStorage.getItem("brightStepsCompleted") || "[]"
+);
 
 // =====================================
 // PAGE NAVIGATION
@@ -182,19 +150,7 @@ function showPage(pageId) {
         page.classList.remove("active");
     });
 
-    const selectedPage = document.getElementById(pageId);
-
-    if (selectedPage) {
-        selectedPage.classList.add("active");
-    }
-
-    if (pageId === "home") {
-        loadModules();
-    }
-
-    if (pageId === "progress") {
-        updateProgress();
-    }
+    document.getElementById(pageId).classList.add("active");
 }
 
 // =====================================
@@ -203,31 +159,20 @@ function showPage(pageId) {
 
 function loadModules() {
     const grid = document.getElementById("moduleGrid");
-    if (!grid) return;
 
     grid.innerHTML = "";
 
     modules.forEach((module, index) => {
-        const isCompleted = completedModules.includes(module.name);
-
         const card = document.createElement("div");
-        card.className = isCompleted
-            ? "module-card completed-module"
-            : "module-card";
+
+        card.className = "module-card";
 
         card.innerHTML = `
             <div class="module-emoji">${module.emoji}</div>
             <h3>${module.name}</h3>
             <p>${module.lessons.length} Lessons</p>
-
-            ${
-                isCompleted
-                    ? `<div class="completed-label">✓ Completed</div>`
-                    : `<div class="not-completed-label">Not completed</div>`
-            }
-
             <button onclick="openModule(${index})">
-                ${isCompleted ? "Learn Again" : "Start Learning"}
+                Start Learning
             </button>
         `;
 
@@ -281,6 +226,8 @@ function loadLesson() {
     document.getElementById("nextButton").style.display = "none";
 
     displayOptions();
+
+    // Start the video and narration together.
     startLessonMedia();
 }
 
@@ -290,7 +237,6 @@ function loadLesson() {
 
 function startLessonMedia() {
     const videoArea = document.getElementById("videoArea");
-    if (!videoArea) return;
 
     videoArea.innerHTML = "";
 
@@ -307,26 +253,22 @@ function startLessonMedia() {
     videoElement.style.height = "280px";
     videoElement.style.objectFit = "contain";
 
-    videoElement.onerror = function () {
+    videoElement.onerror = function() {
         videoArea.innerHTML =
             "<p>Video not available. Please check the GitHub filename.</p>";
     };
 
     videoArea.appendChild(videoElement);
 
+    // Start video and narration at the same time.
     const videoPromise = videoElement.play();
 
     if (videoPromise) {
         videoPromise.catch(() => {
+            // If sound autoplay is blocked, try muted video.
             if (videoElement) {
                 videoElement.muted = true;
-                videoElement.play().catch(() => {
-                    showMessage(
-                        "Tap the video play button to start the lesson video.",
-                        "info",
-                        "lesson"
-                    );
-                });
+                videoElement.play().catch(() => {});
             }
         });
     }
@@ -370,7 +312,6 @@ function stopAudio() {
 
 function displayOptions() {
     const container = document.getElementById("answerOptions");
-    if (!container) return;
 
     container.innerHTML = "";
 
@@ -440,100 +381,58 @@ function completeModule() {
         JSON.stringify(completedModules)
     );
 
+    updateProgress();
+
+    alert(`Congratulations! You completed ${currentModule.name}!`);
+
     showPage("home");
-
-    showMessage(
-        `🎉 Congratulations! You completed ${currentModule.name}!`,
-        "success",
-        "home"
-    );
-
-    loadModules();
 }
 
 // =====================================
-// PROGRESS PAGE
+// PROGRESS
 // =====================================
 
 function updateProgress() {
     const completed = completedModules.length;
-    const total = modules.length;
-    const percentage = Math.round((completed / total) * 100);
 
-    const progressText = document.getElementById("progressText");
-    const progressBar = document.getElementById("progressBar");
+    document.getElementById("progressText").textContent =
+        `${completed} of 4 modules completed`;
+
+    document.getElementById("progressBar").style.width =
+        `${(completed / 4) * 100}%`;
+
     const details = document.getElementById("progressDetails");
 
-    if (progressText) {
-        progressText.textContent =
-            `${completed} of ${total} modules completed (${percentage}%)`;
-    }
-
-    if (progressBar) {
-        progressBar.style.width = `${percentage}%`;
-        progressBar.setAttribute("aria-valuenow", percentage);
-    }
-
-    if (!details) return;
-
     details.innerHTML = "";
-    details.classList.add("progress-cards");
 
     modules.forEach(module => {
-        const isCompleted = completedModules.includes(module.name);
-        const lessonCount = isCompleted ? module.lessons.length : 0;
-        const modulePercentage = isCompleted ? 100 : 0;
+        const item = document.createElement("p");
 
-        const card = document.createElement("div");
-        card.className = isCompleted
-            ? "progress-card progress-card-completed"
-            : "progress-card";
+        item.textContent =
+            `${module.name}: ${
+                completedModules.includes(module.name)
+                    ? "Completed ✓"
+                    : "Not completed"
+            }`;
 
-        card.innerHTML = `
-            <div class="progress-card-top">
-                <span class="progress-card-emoji">${module.emoji}</span>
-                <span class="progress-status ${
-                    isCompleted ? "status-completed" : "status-pending"
-                }">
-                    ${isCompleted ? "Completed ✓" : "In progress"}
-                </span>
-            </div>
-
-            <h3>${module.name}</h3>
-
-            <p class="progress-lesson-count">
-                ${lessonCount} / ${module.lessons.length} lessons completed
-            </p>
-
-            <div class="small-progress-track">
-                <div class="small-progress-fill"
-                     style="width: ${modulePercentage}%"></div>
-            </div>
-
-            <p class="progress-percentage">${modulePercentage}%</p>
-        `;
-
-        details.appendChild(card);
+        details.appendChild(item);
     });
 }
 
 // =====================================
-// RESET PROGRESS - NO POPUP
+// RESET PROGRESS
 // =====================================
 
 function resetProgress() {
-    completedModules = [];
+    if (confirm("Are you sure you want to reset all progress?")) {
+        completedModules = [];
 
-    localStorage.removeItem("brightStepsCompleted");
+        localStorage.removeItem("brightStepsCompleted");
 
-    loadModules();
-    updateProgress();
+        updateProgress();
 
-    showMessage(
-        "Your learning progress has been reset.",
-        "info",
-        "progress"
-    );
+        alert("Progress reset successfully!");
+    }
 }
 
 // =====================================
@@ -542,5 +441,4 @@ function resetProgress() {
 
 document.addEventListener("DOMContentLoaded", () => {
     loadModules();
-    updateProgress();
 });
