@@ -3,7 +3,6 @@
 // BRIGHTSTEPS - APPLICATION DATA
 // =====================================
 
-// ALPHABETS
 const alphabetData = [
     ["A", "Apple"], ["B", "Ball"], ["C", "Cat"],
     ["D", "Dog"], ["E", "Elephant"], ["F", "Fan"],
@@ -16,85 +15,103 @@ const alphabetData = [
     ["Y", "Yak"], ["Z", "Zip"]
 ];
 
+const numberWords = [
+    "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten",
+    "Eleven", "Twelve", "Thirteen", "Fourteen",
+    "Fifteen", "Sixteen", "Seventeen", "Eighteen",
+    "Nineteen", "Twenty"
+];
+
+const colourData = [
+    "Black", "Blue", "Brown", "Green", "Orange",
+    "Pink", "Purple", "Red", "White", "Yellow"
+];
+
+const shapeData = [
+    "Circle", "Square", "Rectangle", "Triangle"
+];
+
+// =====================================
+// QUIZ OPTIONS
+// =====================================
+
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+function makeOptions(correct, allOptions) {
+    const others = allOptions.filter(
+        item => String(item).toLowerCase() !== String(correct).toLowerCase()
+    );
+
+    return shuffle([...shuffle(others).slice(0, 3), correct]);
+}
+
+// =====================================
+// ALPHABET LESSONS
+// =====================================
+
 const alphabetLessons = alphabetData.map(([letter, word]) => ({
     picture: `images/${letter.toLowerCase()}.jpeg`,
-    video: null,
     word: `${letter} for ${word}`,
+    description: `${letter} is for ${word}.`,
     audio: `${letter} for ${word}`,
-    question: "Which letter is shown?",
-    options: [letter, ...["A", "B", "C", "D", "E"]
-        .filter(value => value !== letter).slice(0, 3)]
-        .sort(() => Math.random() - 0.5),
+    video: `videos/${letter.toLowerCase()}.mp4`,
+    question: `Which letter starts the word ${word}?`,
+    options: makeOptions(letter, alphabetData.map(item => item[0])),
     answer: letter
 }));
 
-// NUMBERS
-const numberWords = [
-    "one", "two", "three", "four", "five",
-    "six", "seven", "eight", "nine", "ten",
-    "eleven", "twelve", "thirteen", "fourteen", "fifteen",
-    "sixteen", "seventeen", "eighteen", "nineteen", "twenty"
-];
+// =====================================
+// NUMBER LESSONS
+// =====================================
 
 const numberLessons = numberWords.map((word, index) => {
     const number = index + 1;
 
-    const options = [
-        number,
-        number === 20 ? 18 : number + 1,
-        number <= 18 ? number + 2 : number - 2,
-        number > 2 ? number - 2 : number + 3
-    ];
-
     return {
         picture: `images/${number}.jpeg`,
-        video: null,
-        word: String(number),
+        word: word,
+        description: word,
         audio: word,
-        question: "Which number is shown?",
-        options: [...new Set(options)].map(String)
-            .sort(() => Math.random() - 0.5),
-        answer: String(number)
+        video: `videos/${number}.mp4`,
+        question: "What number is this?",
+        options: makeOptions(
+            number,
+            Array.from({length: 20}, (_, i) => i + 1)
+        ),
+        answer: number
     };
 });
 
-// COLOURS
-const colourNames = [
-    "Blue", "Brown", "Black", "Green", "Orange",
-    "Pink", "Purple", "Red", "White", "Yellow"
-];
+// =====================================
+// COLOUR LESSONS
+// =====================================
 
-const colourLessons = colourNames.map(colour => ({
+const colourLessons = colourData.map(colour => ({
     picture: `images/${colour.toLowerCase()}.jpeg`,
-    video: `videos/${colour.toLowerCase()}.mp4`,
     word: colour,
+    description: `This is the colour ${colour}.`,
     audio: `This is the colour ${colour}.`,
-    question: "Which colour is shown?",
-    options: [
-        colour,
-        ...colourNames.filter(value => value !== colour)
-            .sort(() => Math.random() - 0.5).slice(0, 3)
-    ].sort(() => Math.random() - 0.5),
+    video: `videos/${colour.toLowerCase()}.mp4`,
+    question: "Which colour is this?",
+    options: makeOptions(colour, colourData),
     answer: colour
 }));
 
-// SHAPES - ONLY FOUR
-const shapeData = [
-    ["Circle", "A circle is round and has no corners."],
-    ["Square", "A square has four equal sides."],
-    ["Rectangle", "A rectangle has four sides."],
-    ["Triangle", "A triangle has three sides."]
-];
+// =====================================
+// SHAPE LESSONS
+// =====================================
 
-const shapeLessons = shapeData.map(([shape, description]) => ({
+const shapeLessons = shapeData.map(shape => ({
     picture: `images/${shape.toLowerCase()}.jpeg`,
-    video: null,
     word: shape,
-    description: description,
-    audio: shape,
-    question: "Which shape is shown?",
-    options: ["Circle", "Square", "Rectangle", "Triangle"]
-        .sort(() => Math.random() - 0.5),
+    description: `This is a ${shape}.`,
+    audio: `This is a ${shape}.`,
+    video: `videos/${shape.toLowerCase()}.mp4`,
+    question: "Which shape is this?",
+    options: makeOptions(shape, shapeData),
     answer: shape
 }));
 
@@ -103,52 +120,24 @@ const shapeLessons = shapeData.map(([shape, description]) => ({
 // =====================================
 
 const modules = [
-    { name: "Alphabets", emoji: "🔤", lessons: alphabetLessons },
-    { name: "Numbers", emoji: "🔢", lessons: numberLessons },
-    { name: "Colours", emoji: "🎨", lessons: colourLessons },
-    { name: "Shapes", emoji: "🔷", lessons: shapeLessons }
+    {name: "Alphabets", emoji: "🔤", lessons: alphabetLessons},
+    {name: "Numbers", emoji: "🔢", lessons: numberLessons},
+    {name: "Colours", emoji: "🎨", lessons: colourLessons},
+    {name: "Shapes", emoji: "🔺", lessons: shapeLessons}
 ];
 
 // =====================================
-// APPLICATION VARIABLES
+// APPLICATION STATE
 // =====================================
 
-let currentModule = 0;
-let currentLesson = 0;
-let answeredCorrectly = false;
+let currentModule = null;
+let currentLessonIndex = 0;
+let currentLesson = null;
+let videoElement = null;
 
 let completedModules = JSON.parse(
     localStorage.getItem("brightStepsCompleted") || "[]"
-).filter(index => Number.isInteger(index) && index >= 0 && index < 4);
-
-let speechToken = 0;
-
-// =====================================
-// LOAD MODULES
-// =====================================
-
-function loadModules() {
-    const grid = document.getElementById("moduleGrid");
-    grid.innerHTML = "";
-
-    modules.forEach((module, index) => {
-        const card = document.createElement("div");
-        card.className = "module-card";
-
-        card.innerHTML = `
-            <div class="module-emoji">${module.emoji}</div>
-            <h3>${module.name}</h3>
-            <p>${module.lessons.length} lessons</p>
-            <button onclick="openModule(${index})">
-                Start Learning
-            </button>
-            ${completedModules.includes(index)
-                ? "<p>✅ Completed</p>" : ""}
-        `;
-
-        grid.appendChild(card);
-    });
-}
+);
 
 // =====================================
 // PAGE NAVIGATION
@@ -162,10 +151,35 @@ function showPage(pageId) {
     });
 
     document.getElementById(pageId).classList.add("active");
+}
 
-    if (pageId === "progress") {
-        updateProgress();
-    }
+// =====================================
+// HOME PAGE
+// =====================================
+
+function loadModules() {
+    const grid = document.getElementById("moduleGrid");
+
+    grid.innerHTML = "";
+
+    modules.forEach((module, index) => {
+        const card = document.createElement("div");
+
+        card.className = "module-card";
+
+        card.innerHTML = `
+            <div class="module-emoji">${module.emoji}</div>
+            <h3>${module.name}</h3>
+            <p>${module.lessons.length} Lessons</p>
+            <button onclick="openModule(${index})">
+                Start Learning
+            </button>
+        `;
+
+        grid.appendChild(card);
+    });
+
+    updateProgress();
 }
 
 // =====================================
@@ -173,126 +187,141 @@ function showPage(pageId) {
 // =====================================
 
 function openModule(index) {
-    currentModule = index;
-    currentLesson = 0;
+    currentModule = modules[index];
+    currentLessonIndex = 0;
 
     showPage("lesson");
-    showLesson();
+    loadLesson();
 }
 
 // =====================================
-// DISPLAY LESSON
+// LOAD LESSON
 // =====================================
 
-function showLesson() {
+function loadLesson() {
     stopAudio();
 
-    const module = modules[currentModule];
-    const lesson = module.lessons[currentLesson];
+    currentLesson = currentModule.lessons[currentLessonIndex];
 
-    answeredCorrectly = false;
+    document.getElementById("lessonTitle").textContent =
+        currentModule.name;
 
-    document.getElementById("lessonTitle").textContent = module.name;
+    document.getElementById("lessonPicture").src =
+        currentLesson.picture;
 
-    document.getElementById("lessonPicture").innerHTML = `
-        <img src="${lesson.picture}"
-             alt="${lesson.word}"
-             onerror="this.alt='Image not found'; this.style.display='none'">
-    `;
+    document.getElementById("lessonPicture").alt =
+        currentLesson.word;
 
-    document.getElementById("lessonWord").textContent = lesson.word;
+    document.getElementById("lessonWord").textContent =
+        currentLesson.word;
 
     document.getElementById("lessonDescription").textContent =
-        lesson.description || "";
-
-    document.getElementById("feedback").textContent = "";
-    document.getElementById("nextButton").disabled = true;
-
-    displayVideo(lesson.video);
+        currentLesson.description;
 
     document.getElementById("questionText").textContent =
-        lesson.question;
+        currentLesson.question;
 
-    displayOptions(lesson.options);
+    document.getElementById("feedback").textContent = "";
 
-    // Automatic lesson narration
+    document.getElementById("nextButton").style.display = "none";
+
+    displayOptions();
+
+    // Start the video and narration together.
+    startLessonMedia();
+}
+
+// =====================================
+// AUTOMATIC VIDEO AND AUDIO
+// =====================================
+
+function startLessonMedia() {
+    const videoArea = document.getElementById("videoArea");
+
+    videoArea.innerHTML = "";
+
+    videoElement = document.createElement("video");
+
+    videoElement.src = currentLesson.video;
+    videoElement.controls = true;
+    videoElement.autoplay = true;
+    videoElement.playsInline = true;
+    videoElement.preload = "auto";
+    videoElement.muted = false;
+
+    videoElement.style.width = "100%";
+    videoElement.style.height = "280px";
+    videoElement.style.objectFit = "contain";
+
+    videoElement.onerror = function() {
+        videoArea.innerHTML =
+            "<p>Video not available. Please check the GitHub filename.</p>";
+    };
+
+    videoArea.appendChild(videoElement);
+
+    // Start video and narration at the same time.
+    const videoPromise = videoElement.play();
+
+    if (videoPromise) {
+        videoPromise.catch(() => {
+            // If sound autoplay is blocked, try muted video.
+            if (videoElement) {
+                videoElement.muted = true;
+                videoElement.play().catch(() => {});
+            }
+        });
+    }
+
     playAudio();
 }
 
 // =====================================
-// DISPLAY VIDEO
+// AUDIO NARRATION
 // =====================================
-
-function displayVideo(videoPath) {
-    const videoArea = document.getElementById("videoArea");
-    const videoBox = document.getElementById("videoBox");
-
-    if (videoPath) {
-        videoBox.style.display = "block";
-
-        videoArea.innerHTML = `
-            <video controls autoplay muted playsinline>
-                <source src="${videoPath}" type="video/mp4">
-                Your browser does not support video.
-            </video>
-        `;
-    } else {
-        videoArea.innerHTML = "";
-        videoBox.style.display = "none";
-    }
-}
-
-// =====================================
-// AUDIO
-// =====================================
-
-function stopAudio() {
-    speechToken++;
-
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
-}
 
 function playAudio() {
-    if (!("speechSynthesis" in window)) return;
-
-    const lesson = modules[currentModule].lessons[currentLesson];
-    if (!lesson) return;
+    if (!currentLesson || !("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
 
-    const token = ++speechToken;
-    const speech = new SpeechSynthesisUtterance(lesson.audio);
+    const utterance = new SpeechSynthesisUtterance(
+        currentLesson.audio
+    );
 
-    speech.lang = "en-IN";
-    speech.rate = 0.85;
-    speech.pitch = 1;
-    speech.volume = 1;
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
 
-    setTimeout(() => {
-        if (token === speechToken) {
-            window.speechSynthesis.speak(speech);
-        }
-    }, 150);
+    window.speechSynthesis.speak(utterance);
+}
+
+function stopAudio() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    if (videoElement) {
+        videoElement.pause();
+        videoElement = null;
+    }
 }
 
 // =====================================
 // QUIZ OPTIONS
 // =====================================
 
-function displayOptions(options) {
-    const answerArea = document.getElementById("answerOptions");
-    answerArea.innerHTML = "";
+function displayOptions() {
+    const container = document.getElementById("answerOptions");
 
-    options.forEach(option => {
+    container.innerHTML = "";
+
+    currentLesson.options.forEach(option => {
         const button = document.createElement("button");
-        button.className = "answer-button";
+
         button.textContent = option;
+        button.onclick = () => checkAnswer(option);
 
-        button.onclick = () => checkAnswer(option, button);
-
-        answerArea.appendChild(button);
+        container.appendChild(button);
     });
 }
 
@@ -300,89 +329,91 @@ function displayOptions(options) {
 // CHECK ANSWER
 // =====================================
 
-function checkAnswer(selected, selectedButton) {
-    if (answeredCorrectly) return;
-
-    const lesson = modules[currentModule].lessons[currentLesson];
+function checkAnswer(selected) {
     const feedback = document.getElementById("feedback");
 
-    if (selected === lesson.answer) {
-        answeredCorrectly = true;
+    const correct = String(currentLesson.answer).toLowerCase();
+    const chosen = String(selected).toLowerCase();
 
-        feedback.textContent = "Correct! Well done! 🌟";
+    document.querySelectorAll("#answerOptions button").forEach(button => {
+        button.disabled = true;
+    });
+
+    if (chosen === correct) {
+        feedback.textContent = "Correct! Well done! 🎉";
         feedback.style.color = "green";
-
-        selectedButton.classList.add("correct");
-
-        document.querySelectorAll(".answer-button").forEach(button => {
-            button.disabled = true;
-        });
-
-        document.getElementById("nextButton").disabled = false;
     } else {
-        feedback.textContent = "Try again! 😊";
+        feedback.textContent = "Good try! Keep learning!";
         feedback.style.color = "red";
-        selectedButton.disabled = true;
     }
+
+    document.getElementById("nextButton").style.display = "inline-block";
 }
 
 // =====================================
-// NEXT QUESTION
+// NEXT LESSON
 // =====================================
 
-function nextQuestion() {
-    if (!answeredCorrectly) return;
+function nextLesson() {
+    stopAudio();
 
-    const module = modules[currentModule];
-
-    if (currentLesson < module.lessons.length - 1) {
-        currentLesson++;
-        showLesson();
+    if (currentLessonIndex < currentModule.lessons.length - 1) {
+        currentLessonIndex++;
+        loadLesson();
     } else {
-        if (!completedModules.includes(currentModule)) {
-            completedModules.push(currentModule);
-        }
-
-        localStorage.setItem(
-            "brightStepsCompleted",
-            JSON.stringify(completedModules)
-        );
-
-        loadModules();
-        updateProgress();
-
-        stopAudio();
-
-        alert(`${module.name} completed! Great work! 🎉`);
-        showPage("home");
+        completeModule();
     }
 }
 
 // =====================================
-// PROGRESS TRACKING
+// COMPLETE MODULE
+// =====================================
+
+function completeModule() {
+    stopAudio();
+
+    if (!completedModules.includes(currentModule.name)) {
+        completedModules.push(currentModule.name);
+    }
+
+    localStorage.setItem(
+        "brightStepsCompleted",
+        JSON.stringify(completedModules)
+    );
+
+    updateProgress();
+
+    alert(`Congratulations! You completed ${currentModule.name}!`);
+
+    showPage("home");
+}
+
+// =====================================
+// PROGRESS
 // =====================================
 
 function updateProgress() {
-    const total = modules.length;
     const completed = completedModules.length;
 
     document.getElementById("progressText").textContent =
-        `${completed} of ${total} modules completed`;
+        `${completed} of 4 modules completed`;
 
-    document.getElementById("progressBar").max = total;
-    document.getElementById("progressBar").value = completed;
+    document.getElementById("progressBar").style.width =
+        `${(completed / 4) * 100}%`;
 
     const details = document.getElementById("progressDetails");
+
     details.innerHTML = "";
 
-    modules.forEach((module, index) => {
+    modules.forEach(module => {
         const item = document.createElement("p");
 
-        item.textContent = `${module.name}: ${
-            completedModules.includes(index)
-                ? "✅ Completed"
-                : "📘 Not completed"
-        }`;
+        item.textContent =
+            `${module.name}: ${
+                completedModules.includes(module.name)
+                    ? "Completed ✓"
+                    : "Not completed"
+            }`;
 
         details.appendChild(item);
     });
@@ -393,19 +424,21 @@ function updateProgress() {
 // =====================================
 
 function resetProgress() {
-    stopAudio();
+    if (confirm("Are you sure you want to reset all progress?")) {
+        completedModules = [];
 
-    completedModules = [];
+        localStorage.removeItem("brightStepsCompleted");
 
-    localStorage.removeItem("brightStepsCompleted");
+        updateProgress();
 
-    loadModules();
-    updateProgress();
+        alert("Progress reset successfully!");
+    }
 }
 
 // =====================================
-// START APPLICATION
+// INITIALIZE
 // =====================================
 
-loadModules();
-updateProgress();
+document.addEventListener("DOMContentLoaded", () => {
+    loadModules();
+});
