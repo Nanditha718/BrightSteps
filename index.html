@@ -48,7 +48,7 @@
                     <h2 id="lessonWord"></h2>
                 </div>
 
-                <div class="media-box">
+                <div class="media-box" id="videoBox">
                     <h3>Sign Language Support</h3>
                     <div id="videoArea" class="video-area"></div>
                 </div>
@@ -73,7 +73,7 @@
             </div>
 
             <button id="nextButton" class="primary-button"
-                    onclick="nextQuestion()">
+                    onclick="nextQuestion()" disabled>
                 Next Question →
             </button>
 
@@ -83,12 +83,19 @@
     <section id="progress" class="page">
         <div class="progress-card">
             <h2>🏆 My Learning Progress</h2>
-            <p id="progressText">0 of 5 modules completed</p>
-            <progress id="progressBar" value="0" max="5"></progress>
+            <p id="progressText">0 of 4 modules completed</p>
+
+            <progress id="progressBar" value="0" max="4"></progress>
+
             <div id="progressDetails"></div>
+
             <p class="encouragement">
                 Keep learning and exploring! 🌟
             </p>
+
+            <button class="primary-button" onclick="resetProgress()">
+                Reset Progress
+            </button>
         </div>
 
         <button class="primary-button" onclick="showPage('home')">
