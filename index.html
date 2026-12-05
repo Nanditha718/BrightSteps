@@ -4,112 +4,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BrightSteps</title>
+    <title>BrightSteps - Learning Tool</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="header">
-    <h1>🌈 BrightSteps</h1>
-    <p>Learn • Play • Explore</p>
+<header>
+    <h1>🌟 BrightSteps</h1>
+    <p>Learn, Explore and Grow!</p>
 </header>
 
-<nav class="navbar">
-    <button onclick="showPage('home')">🏠 Home</button>
-    <button onclick="showPage('progress')">🏆 My Progress</button>
-</nav>
+<main>
 
-<main class="container">
-
+    <!-- HOME PAGE -->
     <section id="home" class="page active">
-        <div class="welcome">
-            <h2>Welcome to BrightSteps!</h2>
-            <p>Choose a topic and start learning.</p>
-        </div>
-
-        <h2 class="section-heading">Choose a Learning Module</h2>
+        <h2>Choose Your Learning Module</h2>
         <div id="moduleGrid" class="module-grid"></div>
+
+        <button onclick="showPage('progress')" class="secondary-button">
+            View Progress
+        </button>
     </section>
 
+    <!-- LESSON PAGE -->
     <section id="lesson" class="page">
 
-        <button class="back-button" onclick="showPage('home')">
-            ← Back to Modules
+        <h2 id="lessonTitle">Lesson</h2>
+
+        <div class="lesson-media">
+            <div class="media-item">
+                <h3>Picture</h3>
+                <img id="lessonPicture" src="" alt="Lesson picture">
+            </div>
+
+            <div class="media-item">
+                <h3>Video Lesson</h3>
+                <div id="videoArea"></div>
+            </div>
+        </div>
+
+        <h2 id="lessonWord"></h2>
+        <p id="lessonDescription"></p>
+
+        <button onclick="playAudio()" class="audio-button">
+            🔊 Listen Again
         </button>
 
-        <div class="lesson-card">
-            <h2 id="lessonTitle">Lesson</h2>
+        <div class="quiz-area">
+            <h3>Let's Practice!</h3>
+            <p id="questionText"></p>
+            <div id="answerOptions" class="answer-options"></div>
+            <p id="feedback"></p>
 
-            <div class="lesson-media-row">
-
-                <div class="media-box">
-                    <h3>Picture Learning</h3>
-                    <div id="lessonPicture" class="lesson-picture"></div>
-                    <h2 id="lessonWord"></h2>
-                </div>
-
-                <div class="media-box" id="videoBox">
-                    <h3>Sign Language Support</h3>
-                    <div id="videoArea" class="video-area"></div>
-                </div>
-
-            </div>
-
-            <p id="lessonDescription" hidden></p>
-
-            <div class="support-buttons">
-                <button id="audioButton" class="primary-button"
-                        onclick="playAudio()">
-                    🔊 Listen
-                </button>
-            </div>
-
-            <hr>
-
-            <div class="quiz-area">
-                <h3 id="questionText">Question</h3>
-                <div id="answerOptions"></div>
-                <p id="feedback" aria-live="polite"></p>
-            </div>
-
-            <button id="nextButton" class="primary-button"
-                    onclick="nextQuestion()" disabled>
-                Next Question →
+            <button id="nextButton" onclick="nextLesson()" style="display:none;">
+                Next Lesson →
             </button>
-
         </div>
+
+        <button onclick="showPage('home')" class="secondary-button">
+            🏠 Home
+        </button>
+
     </section>
 
+    <!-- PROGRESS PAGE -->
     <section id="progress" class="page">
-        <div class="progress-card">
-            <h2>🏆 My Learning Progress</h2>
-            <p id="progressText">0 of 4 modules completed</p>
+        <h2>My Learning Progress</h2>
 
-            <progress id="progressBar" value="0" max="4"></progress>
+        <p id="progressText">0 of 4 modules completed</p>
 
-            <div id="progressDetails"></div>
-
-            <p class="encouragement">
-                Keep learning and exploring! 🌟
-            </p>
-
-            <button class="primary-button" onclick="resetProgress()">
-                Reset Progress
-            </button>
+        <div class="progress-container">
+            <div id="progressBar"></div>
         </div>
 
-        <button class="primary-button" onclick="showPage('home')">
-            Back to Home
+        <div id="progressDetails"></div>
+
+        <button onclick="resetProgress()" class="reset-button">
+            Reset Progress
+        </button>
+
+        <button onclick="showPage('home')" class="secondary-button">
+            🏠 Home
         </button>
     </section>
 
 </main>
 
 <footer>
-    <p>BrightSteps | Educational Learning Application</p>
+    <p>© 2026 BrightSteps | Learning Made Fun</p>
 </footer>
 
 <script src="script.js"></script>
-
 </body>
 </html>
